@@ -1,122 +1,153 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { useState, useEffect } from 'react';
+import Lenis from 'lenis';
+
+// Modular Component Imports
+import CustomCursor from './components/CustomCursor';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import Stats from './components/Stats';
+import About from './components/About';
+import Services from './components/Services';
+import FeaturedEvents from './components/FeaturedEvents';
+import Process from './components/Process';
+import Testimonials from './components/Testimonials';
+import Gallery from './components/Gallery';
+import Clients from './components/Clients';
+import Blog from './components/Blog';
+import ContactCTA from './components/ContactCTA';
+import Footer from './components/Footer';
+import SocialFloatingButtons from './components/SocialFloatingButtons';
+import QuoteModal from './components/QuoteModal';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [activeSection, setActiveSection] = useState('hero');
+  const [isQuoteOpen, setIsQuoteOpen] = useState(false);
+
+  // Initialize Lenis Smooth Scroll
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.4,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // premium inertia easing
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.5,
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+
+    requestAnimationFrame(raf);
+
+    // Keep global lenis reference for programmatic scrolling
+    window.lenisInstance = lenis;
+
+    return () => {
+      lenis.destroy();
+    };
+  }, []);
+
+  // Monitor Scrolling to update active section in Navbar
+  useEffect(() => {
+    const handleScrollObserver = () => {
+      const scrollPosition = window.scrollY + 200; // offset for triggers
+      const sections = ['hero', 'about', 'services', 'events', 'gallery', 'blog', 'contact'];
+
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const top = element.offsetTop;
+          const height = element.offsetHeight;
+
+          if (scrollPosition >= top && scrollPosition < top + height) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScrollObserver);
+    return () => window.removeEventListener('scroll', handleScrollObserver);
+  }, []);
+
+  // Programmatic smooth scroll to section
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+    if (element && window.lenisInstance) {
+      window.lenisInstance.scrollTo(element, {
+        offset: -40,
+        duration: 1.5,
+      });
+    } else if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="relative bg-[#050505] text-white min-h-screen selection:bg-[#C89B5A] selection:text-black">
+      
+      {/* Luxury Film Grain Texture Overlay */}
+      <div className="luxury-grain pointer-events-none" />
 
-      <div className="ticks"></div>
+      {/* Premium Cursor trailing dot & ring */}
+      <CustomCursor />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {/* Floating Pill Navbar */}
+      <Navbar
+        onQuoteClick={() => setIsQuoteOpen(true)}
+        activeSection={activeSection}
+        scrollToSection={scrollToSection}
+      />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {/* Hero Section */}
+      <Hero
+        onExploreEvents={() => scrollToSection('events')}
+        onOurServices={() => scrollToSection('services')}
+      />
+
+      {/* Trust & statistical Section */}
+      <Stats />
+
+      {/* Detailed Atelier About Section */}
+      <About />
+
+      {/* Services Grid (8 Custom Cards) */}
+      <Services />
+
+      {/* Featured Production Masonry portfolio */}
+      <FeaturedEvents onSelectProject={() => setIsQuoteOpen(true)} />
+
+      {/* The timeline orchestration process */}
+      <Process />
+
+      {/* Luxury Testimonial Carousel */}
+      <Testimonials />
+
+      {/* Visual chronicles Gallery & Lightbox */}
+      <Gallery />
+
+      {/* Monochrome Corporate Client displays */}
+      <Clients />
+
+      {/* Editorial Magazine Journal columns */}
+      <Blog />
+
+      {/* Large Cinematic Contact Consultation CTA */}
+      <ContactCTA onBookClick={() => setIsQuoteOpen(true)} />
+
+      {/* Full Multi-column Footer & Dark Google Map */}
+      <Footer scrollToSection={scrollToSection} />
+
+      {/* Bouncing floating chat actions (WhatsApp & Instagram) */}
+      <SocialFloatingButtons />
+
+      {/* Inquiries Booking Modal form */}
+      <QuoteModal isOpen={isQuoteOpen} onClose={() => setIsQuoteOpen(false)} />
+
+    </div>
+  );
 }
 
-export default App
+export default App;
